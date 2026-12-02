@@ -36,6 +36,7 @@ button.secondary{background:#202b49;color:var(--text);border:1px solid #3b496d;b
 .vault-mark{font-size:12px;letter-spacing:2px;color:#b6a9ff;font-weight:800}
 .vault-card h2{font-size:25px;margin:10px 0 7px}.vault-card p{color:#aab5d0;line-height:1.5;font-size:13px}
 .vault-card input{width:100%;padding:13px 14px;margin:8px 0;background:#0b1428;border:1px solid #435174;border-radius:12px;color:#fff;font-size:18px;letter-spacing:4px}
+.pin-field{position:relative;display:flex;align-items:center;margin:8px 0}.pin-field input{padding-right:54px;margin:0}.pin-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:42px;height:40px;padding:8px;background:transparent!important;border:0!important;box-shadow:none!important;color:#c8d1ee!important;display:grid;place-items:center}.pin-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.vault-card .sharing-note{font-size:12px;color:#c5cde2;background:#202b49;border:1px solid #3b496d;padding:10px 12px;border-radius:12px;margin-top:12px}
 .vault-actions{display:grid;gap:9px;margin-top:12px}.vault-error{color:#ff9fbd!important;min-height:18px}
 #securityBar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 @media(max-width:600px){.vault-card{padding:20px}}
@@ -44,22 +45,22 @@ button.secondary{background:#202b49;color:var(--text);border:1px solid #3b496d;b
 <body>
 <div id="vault">
  <div class="vault-card">
-  <div class="vault-mark">UP TO DATE ✦ PRIVATE SPACE</div>
+  <div class="vault-mark">UP TO DATE ✦ PERSONAL ACTIVITY TRACKER</div>
   <h2 id="vaultTitle">Protect your tracker</h2>
   <p id="vaultDesc">Create a PIN of at least 8 digits. Your tracker data will be encrypted on this device. Keep your PIN safe: it cannot be recovered if you forget it.</p>
-  <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="64" placeholder="Enter 6+ digit PIN" aria-label="PIN">
-  <input id="pinConfirm" type="password" inputmode="numeric" autocomplete="off" maxlength="64" placeholder="Confirm PIN" aria-label="Confirm PIN" hidden>
+  <div class="pin-field"><input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="64" placeholder="Enter 8+ digit PIN" aria-label="PIN"><button class="pin-toggle" type="button" data-target="pinInput" aria-label="Show PIN" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+  <div class="pin-field" id="pinConfirmField" hidden><input id="pinConfirm" type="password" inputmode="numeric" autocomplete="off" maxlength="64" placeholder="Confirm PIN" aria-label="Confirm PIN"><button class="pin-toggle" type="button" data-target="pinConfirm" aria-label="Show confirmation PIN" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
   <div class="vault-actions">
    <button id="vaultSubmit">Create secure PIN</button>
    <button class="secondary" id="restoreBtn">Restore encrypted backup</button>
    <input id="backupFile" type="file" accept=".json,application/json" hidden>
   </div>
   <p class="vault-error" id="vaultError"></p>
-  <p>Backups are encrypted with this PIN. If you forget it, neither the app nor its developer can recover your data.</p>
+  <p>Backups are encrypted with this PIN. If you forget it, neither the app nor its developer can recover your data.</p><p class="sharing-note">Anyone can use this tracker. Each person gets a separate private space on their own device or browser, with their own PIN and activities. Data does not automatically sync or share between people.</p>
  </div>
 </div>
 <main>
-<header class="top"><div><div style="font-size:11px;letter-spacing:2px;font-weight:800;color:#a99bff;margin-bottom:5px">YOUR PERSONAL SPACE</div><h1>Up to Date ✦</h1><div class="date" id="today"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" id="backupBtn">Encrypted backup</button><button class="secondary" id="lockBtn">Lock</button><button class="secondary" id="install" hidden>＋ Install app</button></div></header>
+<header class="top"><div><div style="font-size:11px;letter-spacing:2px;font-weight:800;color:#a99bff;margin-bottom:5px">YOUR ACTIVITY SPACE</div><h1>Up to Date ✦</h1><div class="date" id="today"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" id="backupBtn">Encrypted backup</button><button class="secondary" id="lockBtn">Lock</button><button class="secondary" id="install" hidden>＋ Install app</button></div></header>
 <div class="grid">
  <div class="card"><div class="muted">Today's progress</div><div class="metric" id="percent">0%</div><div class="progress"><div class="bar" id="mainbar"></div></div></div>
  <div class="card"><div class="muted">Completed</div><div class="metric" id="done">0 <small>/ 0 tasks</small></div></div>
@@ -79,7 +80,7 @@ button.secondary{background:#202b49;color:var(--text);border:1px solid #3b496d;b
 <div class="foot">Your tracker data is encrypted on this device with AES-256-GCM. A PIN is required to unlock it. Encrypted backups are created manually and require the same PIN to restore. The app code is hosted separately; your activity entries are not uploaded. Anyone who knows your PIN or can access your unlocked session may view your data. If you forget your PIN, your data cannot be recovered.</div>
 </main>
 <script>
-const defaults=[["Eat breakfast","Health"],["Eat lunch","Health"],["Eat dinner","Health"],["Exercise or walk","Health"],["Study GRC / cybersecurity","Career"],["Practise coding or Excel","Career"],["Work on an interview or portfolio task","Career"],["Create or practise art","Creativity"],["Work on Fiverr / freelance","Income"],["Limit unnecessary scrolling","Discipline"],["Spend meaningful time with family","Personal"]];
+const defaults=[["Plan the day","Personal"],["Health or movement","Health"],["Work or study session","Career"],["Important personal task","Personal"],["Practise a skill or hobby","Creativity"],["Connect with someone","Personal"],["Wind down and rest","Health"]];
 const key="up-to-date-encrypted-v1",legacyKey="daily-life-tracker-v2";let store={};let dateKey=keyFor(new Date()),period="week";let activePin=null,activeCryptoKey=null,activeSalt=null;
 const enc=new TextEncoder(),dec=new TextDecoder();
 function b64(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes)))}
@@ -90,16 +91,15 @@ async function encryptObject(obj,pin){const salt=randomBytes(16),iv=randomBytes(
 async function decryptObject(blob,pin){if(!blob||blob.format!=="up-to-date-encrypted-backup"||blob.version!==1)throw Error("This backup file is not recognised.");const k=await deriveKey(pin,unb64(blob.salt));const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(blob.iv)},k,unb64(blob.data));return {data:JSON.parse(dec.decode(plain)),cryptoKey:k}}
 async function persist(){if(!activePin||!activeCryptoKey||!activeSalt)throw Error("Tracker is locked.");const iv=randomBytes(12),cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},activeCryptoKey,enc.encode(JSON.stringify(store)));const blob={format:"up-to-date-encrypted-backup",version:1,kdf:"PBKDF2-SHA-256-310000",cipher:"AES-256-GCM",salt:b64(activeSalt),iv:b64(iv),data:b64(cipher)};localStorage.setItem(key,JSON.stringify(blob))}
 async function save(){render();try{await persist()}catch(e){alert("Could not securely save your changes: "+e.message)}}
-function setVault(mode,error=""){const title=document.getElementById("vaultTitle"),desc=document.getElementById("vaultDesc"),confirm=document.getElementById("pinConfirm"),submit=document.getElementById("vaultSubmit");document.getElementById("vault").style.display="flex";document.getElementById("vaultError").textContent=error;confirm.hidden=mode!=="setup";document.getElementById("pinInput").value="";confirm.value="";if(mode==="setup"){title.textContent="Create your private PIN";desc.textContent="Choose at least 8 digits. Your activity data will be encrypted on this device.";submit.textContent="Create secure PIN"}else{title.textContent="Welcome back";desc.textContent="Enter your PIN to decrypt and unlock your tracker.";submit.textContent="Unlock Up to Date"}}
+function setVault(mode,error=""){const title=document.getElementById("vaultTitle"),desc=document.getElementById("vaultDesc"),confirm=document.getElementById("pinConfirm"),confirmField=document.getElementById("pinConfirmField"),submit=document.getElementById("vaultSubmit");document.getElementById("vault").style.display="flex";document.getElementById("vaultError").textContent=error;confirmField.hidden=mode!=="setup";document.getElementById("pinInput").value="";document.getElementById("pinInput").type="password";confirm.value="";confirm.type="password";document.querySelectorAll(".pin-toggle").forEach(b=>{b.setAttribute("aria-pressed","false");b.setAttribute("aria-label",b.dataset.target==="pinInput"?"Show PIN":"Show confirmation PIN")});if(mode==="setup"){title.textContent="Create your private PIN";desc.textContent="Choose at least 8 digits. Your activity data will be encrypted on this device.";submit.textContent="Create secure PIN"}else{title.textContent="Welcome back";desc.textContent="Enter your PIN to decrypt and unlock your tracker.";submit.textContent="Unlock Up to Date"}}
 async function unlock(pin){const raw=localStorage.getItem(key);if(!raw)throw Error("No encrypted tracker data found.");const result=await decryptObject(JSON.parse(raw),pin);store=result.data;activePin=pin;activeCryptoKey=result.cryptoKey;activeSalt=unb64(JSON.parse(raw).salt);document.getElementById("vault").style.display="none";render();scheduleIdleLock()}
-async function createVault(pin){let previous={};const legacy=localStorage.getItem(legacyKey);if(legacy){try{previous=JSON.parse(legacy)||{}}catch{previous={}}}store=previous;activePin=pin;activeSalt=randomBytes(16);activeCryptoKey=await deriveKey(pin,activeSalt);await persist();if(legacy)localStorage.removeItem(legacyKey);document.getElementById("vault").style.display="none";render();scheduleIdleLock()}
+async function createVault(pin){let previous={};const legacy=localStorage.getItem(legacyKey);const current=localStorage.getItem(key);if(legacy){try{previous=JSON.parse(legacy)||{}}catch{previous={}}}else if(current){try{const parsed=JSON.parse(current);if(parsed&&parsed.format!=="up-to-date-encrypted-backup")previous=parsed}catch{}}store=previous;activePin=pin;activeSalt=randomBytes(16);activeCryptoKey=await deriveKey(pin,activeSalt);await persist();if(legacy)localStorage.removeItem(legacyKey);document.getElementById("vault").style.display="none";render();scheduleIdleLock()}
 function lockApp(){activePin=null;activeCryptoKey=null;activeSalt=null;store={};setVault("unlock");}
 async function exportBackup(){if(!activePin){alert("Unlock the app first.");return}const blob=await encryptObject(store,activePin),file=new Blob([JSON.stringify(blob,null,2)],{type:"application/json"}),url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download="up-to-date-encrypted-backup.json";a.click();URL.revokeObjectURL(url)}
 async function restoreBackup(file,pin){const parsed=JSON.parse(await file.text()),result=await decryptObject(parsed,pin);store=result.data;activePin=pin;activeCryptoKey=result.cryptoKey;activeSalt=unb64(parsed.salt);await persist();localStorage.removeItem(legacyKey);document.getElementById("vault").style.display="none";render();scheduleIdleLock()}
 
 function keyFor(dt){let y=dt.getFullYear(),m=String(dt.getMonth()+1).padStart(2,"0"),d=String(dt.getDate()).padStart(2,"0");return `${y}-${m}-${d}`}
 function day(k=dateKey){if(!store[k])store[k]={tasks:defaults.map((x,i)=>({id:"d"+i,name:x[0],cat:x[1],done:false,minutes:0})),notes:""};return store[k]}
-function save(){localStorage.setItem(key,JSON.stringify(store));render()}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function getDays(n){let a=[];for(let i=n-1;i>=0;i--){let dt=new Date();dt.setHours(12,0,0,0);dt.setDate(dt.getDate()-i);a.push({key:keyFor(dt),date:dt})}return a}
 function report(n){let days=getDays(n),records=days.map(x=>({ ...x, data:store[x.key], tasks:(store[x.key]?.tasks||[])}));let total=0,done=0,mins=0;records.forEach(r=>{total+=r.tasks.length;done+=r.tasks.filter(t=>t.done).length;mins+=r.tasks.reduce((s,t)=>s+(+t.minutes||0),0)});let scores=records.map(r=>({key:r.key,label:r.date.toLocaleDateString(undefined,{weekday:"short"}),p:r.tasks.length?Math.round(r.tasks.filter(t=>t.done).length/r.tasks.length*100):0}));let active=scores.filter((s,i)=>records[i].tasks.length);let best=active.length?active.reduce((a,b)=>a.p>=b.p?a:b):null;return {records,total,done,mins,avg:total?Math.round(done/total*100):0,best}}
@@ -134,7 +134,10 @@ let noteSaveTimer;document.getElementById("notes").addEventListener("input",e=>{
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{period=b.dataset.period;render()});
 async function bootVault(){
  const saved=localStorage.getItem(key);
- if(saved){setVault("unlock")}else{setVault("setup")}
+ if(saved){
+  try{const parsed=JSON.parse(saved);if(parsed&&parsed.format==="up-to-date-encrypted-backup"){setVault("unlock")}else{setVault("setup");document.getElementById("vaultDesc").textContent="We found your previous tracker entries. A previous save issue left them in local storage. Create a new PIN to encrypt and keep this data.";}}
+  catch{setVault("setup");document.getElementById("vaultDesc").textContent="We found existing tracker data that needs to be secured. Create a new PIN to continue.";}
+ }else{setVault("setup")}
 }
 document.getElementById("vaultSubmit").onclick=async()=>{
  const pin=document.getElementById("pinInput").value,confirm=document.getElementById("pinConfirm").value;
@@ -161,6 +164,7 @@ document.getElementById("backupFile").addEventListener("change",async e=>{
 });
 document.getElementById("pinInput").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("vaultSubmit").click()});
 document.getElementById("pinConfirm").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("vaultSubmit").click()});
+document.querySelectorAll(".pin-toggle").forEach(button=>button.addEventListener("click",()=>{const field=document.getElementById(button.dataset.target),show=field.type==="password";field.type=show?"text":"password";button.setAttribute("aria-pressed",String(show));button.setAttribute("aria-label",show?"Hide PIN":"Show PIN");button.innerHTML=show?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.2A10.8 10.8 0 0112 5c6.4 0 10 7 10 7a15 15 0 01-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 004-.8"/></svg>`:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>`}));
 bootVault();
 
 let idleLockTimer,lastActivity=Date.now(),hiddenAt=null;
