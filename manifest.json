@@ -1,0 +1,10 @@
+{
+  "name": "Up to Date",
+  "short_name": "Up to Date",
+  "description": "A private daily activity tracker with PIN-protected encrypted data.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090d1c",
+  "theme_color": "#090d1c"
+}
