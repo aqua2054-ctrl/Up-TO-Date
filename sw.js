@@ -1,4 +1,4 @@
-const CACHE='up-to-date-v4';
-self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(['./','./index.html','./manifest.json'])));self.skipWaiting()});
-self.addEventListener('activate',event=>{event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()})())});
-self.addEventListener('fetch',event=>{const req=event.request,url=new URL(req.url);if(url.origin!==self.location.origin||req.method!=='GET')return;event.respondWith((async()=>{const hit=await caches.match(req);if(hit)return hit;return fetch(req)})())});
+const CACHE='up-to-date-v5';
+self.addEventListener('install',event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(['./','./index.html','./manifest.json']);await self.skipWaiting()})())});
+self.addEventListener('activate',event=>{event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('up-to-date-')&&k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()})())});
+self.addEventListener('fetch',event=>{const req=event.request,url=new URL(req.url);if(url.origin!==self.location.origin||req.method!=='GET')return;if(req.mode==='navigate'||url.pathname.endsWith('/index.html')){event.respondWith((async()=>{try{const fresh=await fetch(req,{cache:'no-store'});if(fresh.ok){const cache=await caches.open(CACHE);cache.put(req,fresh.clone());return fresh}}catch{}const hit=await caches.match(req);return hit||caches.match('./index.html')})());return}event.respondWith((async()=>{const hit=await caches.match(req);if(hit)return hit;return fetch(req)})())});
