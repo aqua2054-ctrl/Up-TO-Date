@@ -133,24 +133,26 @@ document.getElementById("reset").onclick=()=>{if(confirm("Clear today's checkmar
 let noteSaveTimer;document.getElementById("notes").addEventListener("input",e=>{day().notes=e.target.value;clearTimeout(noteSaveTimer);noteSaveTimer=setTimeout(()=>persist().catch(err=>alert("Secure save failed: "+err.message)),350)});
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{period=b.dataset.period;render()});
 async function bootVault(){
- const saved=localStorage.getItem(key);
+ const saved=localStorage.getItem(key),legacy=localStorage.getItem(legacyKey);
  if(saved){
-  try{const parsed=JSON.parse(saved);if(parsed&&parsed.format==="up-to-date-encrypted-backup"){setVault("unlock")}else{setVault("setup");document.getElementById("vaultDesc").textContent="We found your previous tracker entries. A previous save issue left them in local storage. Create a new PIN to encrypt and keep this data.";}}
+  try{const parsed=JSON.parse(saved);if(parsed&&parsed.format==="up-to-date-encrypted-backup"&&parsed.version===1){setVault("unlock")}else{setVault("setup");document.getElementById("vaultDesc").textContent="We found your previous tracker entries. Create a new PIN to encrypt and keep this data on this device.";}}
   catch{setVault("setup");document.getElementById("vaultDesc").textContent="We found existing tracker data that needs to be secured. Create a new PIN to continue.";}
- }else{setVault("setup")}
+ }else{setVault("setup");if(legacy)document.getElementById("vaultDesc").textContent="We found your previous tracker entries. Create a new PIN to encrypt and keep this data on this device.";}
 }
 document.getElementById("vaultSubmit").onclick=async()=>{
  const pin=document.getElementById("pinInput").value,confirm=document.getElementById("pinConfirm").value;
+ const raw=localStorage.getItem(key);let hasEncryptedVault=false;
+ if(raw){try{const parsed=JSON.parse(raw);hasEncryptedVault=!!(parsed&&parsed.format==="up-to-date-encrypted-backup"&&parsed.version===1)}catch{hasEncryptedVault=false}}
  try{
-  if(!localStorage.getItem(key)){
+  if(hasEncryptedVault){
+   if(!pin)throw Error("Enter your PIN.");
+   await unlock(pin);
+  }else{
    if(!/^\d{8,}$/.test(pin))throw Error("Use a PIN with at least 8 digits.");
    if(pin!==confirm)throw Error("The PINs do not match.");
    await createVault(pin);
-  }else{
-   if(!pin)throw Error("Enter your PIN.");
-   await unlock(pin);
   }
-  }catch(e){document.getElementById("vaultError").textContent=localStorage.getItem(key)?"Incorrect PIN or encrypted data could not be opened.":"Setup failed: "+e.message}
+ }catch(e){document.getElementById("vaultError").textContent=hasEncryptedVault?"The PIN could not decrypt this vault. Check the PIN and try again.":e.message}
 };
 document.getElementById("lockBtn").onclick=lockApp;
 document.getElementById("backupBtn").onclick=()=>exportBackup().catch(e=>alert("Backup failed: "+e.message));
